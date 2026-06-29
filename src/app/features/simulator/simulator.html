@@ -1,0 +1,297 @@
+<p-toast />
+
+<div class="page-wrap">
+
+  <!-- Disclaimer -->
+  <div class="disclaimer">
+    <i class="pi pi-info-circle disclaimer-icon"></i>
+    <p>Cette simulation est donnée à titre indicatif. Les conditions définitives seront établies après étude de votre dossier.</p>
+  </div>
+
+  <!-- Promo banner -->
+  <div class="promo-banner">
+    <div class="promo-text">
+      <h2 class="promo-title">Réalisez vos projets avec CBAO</h2>
+      <p class="promo-subtitle">
+        Que ce soit pour l'achat d'un bien immobilier, d'un véhicule ou pour tout autre
+        projet personnel, notre simulateur vous aide à estimer votre capacité d'emprunt
+        et vos mensualités.
+      </p>
+    </div>
+
+    <div class="features-list">
+      @for (feature of features; track feature.title) {
+        <div class="feature-item">
+          <div class="feature-icon">
+            <i [class]="feature.icon"></i>
+          </div>
+          <div class="feature-text">
+            <strong>{{ feature.title }}</strong>
+            <span>{{ feature.description }}</span>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Simulator + Results -->
+  <div class="simulator-layout">
+
+    <!-- Left: form card -->
+    <div class="form-panel">
+      <div class="sim-card">
+        <div class="card-header">
+          <h3>Simulateur de crédit</h3>
+          <p>Renseignez les informations pour calculer</p>
+        </div>
+
+        <div class="form-row mt-10">
+          <p-floatlabel>
+            <p-select
+              inputId="produitCode"
+              [(ngModel)]="produitCode"
+              [options]="produits()"
+              optionLabel="libelle"
+              optionValue="code"
+              placeholder="Sélectionnez un type"
+              styleClass="w-full"
+              (onChange)="onProduitChange()" />
+            <label for="produitCode">Type de crédit</label>
+          </p-floatlabel>
+
+          <p-floatlabel>
+            <p-select
+              inputId="modeCalcul"
+              [(ngModel)]="modeCalcul"
+              [options]="modes"
+              optionLabel="label"
+              optionValue="value"
+              styleClass="w-full" />
+            <label for="modeCalcul">Mode de calcul</label>
+          </p-floatlabel>
+        </div>
+
+        <!-- Revenu mensuel -->
+        <div class="field mt-10">
+          <p-floatlabel>
+            <p-inputnumber
+              inputId="salaire"
+              [(ngModel)]="salaire"
+              [useGrouping]="true"
+              locale="fr-FR"
+              class="field-input"
+              styleClass="field-input" />
+            <label for="salaire">Revenu mensuel (facultatif)</label>
+          </p-floatlabel>
+        </div>
+
+        @if (modeCalcul === 'calculer-echeance') {
+          <!-- Montant -->
+          <div class="field mt-10">
+            <p-floatlabel>
+              <p-inputnumber
+                inputId="montant"
+                [(ngModel)]="montant"
+                [useGrouping]="true"
+                locale="fr-FR"
+                class="field-input"
+                styleClass="field-input" />
+              <label for="montant">Montant</label>
+            </p-floatlabel>
+          </div>
+        } @else {
+          <!-- Mensualité souhaitée -->
+          <div class="field mt-10">
+            <p-floatlabel>
+              <p-inputnumber
+                inputId="mensualite"
+                [(ngModel)]="mensualite"
+                [useGrouping]="true"
+                locale="fr-FR"
+                class="field-input"
+                styleClass="field-input" />
+              <label for="mensualite">Mensualité souhaitée</label>
+            </p-floatlabel>
+          </div>
+        }
+
+        <!-- Durée slider -->
+        <div class="slider-field">
+          <div class="slider-header">
+            <span class="slider-label">Durée (en mois)</span>
+            <span class="slider-current-value">{{ duree }} mois</span>
+          </div>
+          <p-slider
+            [(ngModel)]="duree"
+            [min]="selectedProduit?.duree_min_mois ?? 6"
+            [max]="selectedProduit?.duree_max_mois ?? 120"
+            [step]="1"
+            styleClass="cbao-slider" />
+          <div class="slider-bounds">
+            <span>{{ selectedProduit?.duree_min_mois ?? 6 }} mois</span>
+            <span>{{ selectedProduit?.duree_max_mois ?? 120 }} mois</span>
+          </div>
+        </div>
+
+        <!-- Taux slider -->
+        <div class="slider-field">
+          <div class="slider-header">
+            <span class="slider-label">Taux d'intérêt</span>
+            <span class="slider-current-value">{{ taux.toFixed(1) }}%</span>
+          </div>
+          <p-slider
+            [(ngModel)]="taux"
+            [min]="selectedProduit?.taux_nominal_min ?? 0"
+            [max]="selectedProduit?.taux_nominal_max ?? 20"
+            [step]="0.1"
+            styleClass="cbao-slider" />
+          <div class="slider-bounds">
+            <span>{{ (selectedProduit?.taux_nominal_min ?? 0).toFixed(1) }}%</span>
+            <span>{{ (selectedProduit?.taux_nominal_max ?? 20).toFixed(1) }}%</span>
+          </div>
+        </div>
+
+        <!-- CTA -->
+        <p-button
+          label="Lancer la simulation"
+          [fluid]="true"
+          [loading]="loading()"
+          (onClick)="lancer()" />
+
+      </div>
+    </div>
+
+    <!-- Right: results card -->
+    <div class="results-panel">
+      @if (result() && simulation()) {
+        <div class="results-card">
+          <div class="card-header card-header--with-actions">
+            <div>
+              <h3>Résultats de votre simulation</h3>
+              <p>Estimation de votre crédit</p>
+            </div>
+            <div class="header-actions">
+              <button class="icon-btn" [disabled]="downloadingPdf()" (click)="downloadRecap()" title="Télécharger le récapitulatif PDF">
+                <i [class]="downloadingPdf() ? 'pi pi-spin pi-spinner' : 'pi pi-download'"></i>
+              </button>
+              <button class="icon-btn" (click)="showShare.set(true)" title="Partager">
+                <i class="pi pi-external-link"></i>
+              </button>
+            </div>
+          </div>
+
+          @if (tauxEndettement > 33) {
+            <div class="error-card">
+              <div class="error-head">
+                <i class="pi pi-exclamation-triangle error-icon"></i>
+                <span class="error-message">Ajustement recommandé.</span>
+              </div>
+              <div class="error-body">
+                <span class="error-suggestion">Pour optimiser votre confort financier, nous vous suggérons d'ajuster le montant ou d'allonger la durée de remboursement afin de maintenir vos mensualités en dessous de 33% de vos revenus.</span>
+              </div>
+            </div>
+          }
+
+          <!-- Result rows -->
+          <div class="result-rows">
+            <div class="result-row">
+              <span class="result-label">Montant</span>
+              <span class="result-value">{{ simulation()!.montant | number:'1.0-0':'fr-FR' }}</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Durée</span>
+              <span class="result-value">{{ simulation()!.duree_mois }} mois</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Mensualité</span>
+              <span class="result-value">{{ result()!.montant_echeance | number:'1.0-0':'fr-FR' }}</span>
+            </div>
+<!--            <div class="result-row">-->
+<!--              <span class="result-label">Total à rembourser</span>-->
+<!--              <span class="result-value">{{ result()!.montant_total_credit | number:'1.0-0':'fr-FR' }}</span>-->
+<!--            </div>-->
+          </div>
+
+          <!-- Capacité d'emprunt (si salaire renseigné) -->
+          @if (simulation()!.salaire && simulation()!.salaire! > 0) {
+            <div class="capacity-section">
+              <h4 class="capacity-title">Analyse de capacité d'emprunt</h4>
+              <div class="capacity-rows">
+                <div class="capacity-row">
+                  <span class="capacity-row-label">Revenu mensuel</span>
+                  <span class="capacity-row-value">{{ simulation()!.salaire | number:'1.0-0':'fr-FR' }}</span>
+                </div>
+                <div class="capacity-row">
+                  <span class="capacity-row-label">Quotité cessible (33%)</span>
+                  <span class="capacity-row-value">{{ (simulation()!.salaire! * 0.33) | number:'1.0-0':'fr-FR' }}</span>
+                </div>
+                <div class="capacity-row">
+                  <span class="capacity-row-label">Taux d'endettement</span>
+                  <span class="taux-value" [style.color]="tauxCouleur">{{ tauxEndettementStr }}%</span>
+                </div>
+              </div>
+              <div class="progress-wrap">
+                <div class="progress-bar-bg">
+                  <div class="progress-bar-fill" [style.width.%]="barreProgression" [style.background]="tauxCouleur"></div>
+                </div>
+                <span class="progress-hint">Recommandation : maximum 33%</span>
+              </div>
+            </div>
+          }
+
+          <!-- Lien tableau d'amortissement -->
+          <div>
+            <button class="amort-link" (click)="showAmortization.set(true)">
+              <i class="pi pi-list"></i>
+              Voir le tableau d'amortissement
+            </button>
+          </div>
+
+          <!-- Boutons d'action -->
+          <div class="btn-row">
+            <p-button
+              label="Contactez-moi"
+              [outlined]="true"
+              [fluid]="true"
+              (onClick)="showContactForm.set(true)" />
+            <p-button
+              label="Demander le crédit"
+              [fluid]="true"
+              (onClick)="showCreditRequest.set(true)" />
+          </div>
+        </div>
+      } @else {
+        <div class="results-card results-card--empty">
+          <i class="pi pi-calculator empty-icon"></i>
+          <p>Renseignez le formulaire et lancez la simulation pour voir vos résultats ici.</p>
+        </div>
+      }
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Dialogs -->
+<app-amortization-dialog
+  [visible]="showAmortization()"
+  (visibleChange)="showAmortization.set($event)"
+  [result]="result()" />
+
+<app-share-dialog
+  [visible]="showShare()"
+  (visibleChange)="showShare.set($event)"
+  [simulation]="simulation()"
+  (onRetour)="showShare.set(false)" />
+
+<app-credit-request-dialog
+  [visible]="showCreditRequest()"
+  (visibleChange)="showCreditRequest.set($event)"
+  (onRetour)="showCreditRequest.set(false)" />
+
+<app-contact-form-dialog
+  [visible]="showContactForm()"
+  (visibleChange)="showContactForm.set($event)"
+  [result]="result()"
+  [simulation]="simulation()"
+  (onRetour)="showContactForm.set(false)" />

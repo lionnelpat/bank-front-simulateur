@@ -1,0 +1,62 @@
+<style>
+  .amort-table-wrap {
+    max-height: 420px;
+    overflow-y: auto;
+  }
+  .amort-header {
+    font-size: 13px;
+    font-weight: 600;
+    color: #6b7280;
+    background: #f8f9fa;
+  }
+  .amort-cell {
+    font-size: 13px;
+    color: #1a1a2e;
+  }
+  .dialog-footer-btns {
+    display: flex;
+    justify-content: flex-end;
+  }
+</style>
+
+<p-dialog
+  header="Tableau d'amortissement"
+  [(visible)]="visible"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '780px', maxWidth: '97vw' }"
+  (onHide)="close()">
+
+  @if (result) {
+    <div class="amort-table-wrap">
+      <p-table [value]="result.tableau_amortissement" [scrollable]="true" scrollHeight="380px">
+        <ng-template #header>
+          <tr>
+            <th class="amort-header">Mois</th>
+            <th class="amort-header">Mensualité</th>
+            <th class="amort-header">Amortissement</th>
+            <th class="amort-header">Intérêts</th>
+            <th class="amort-header">Capital restant</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-row>
+          <tr>
+            <td class="amort-cell">{{ row.ligne }}</td>
+            <td class="amort-cell">{{ row.echeance | number:'1.0-0':'fr-FR' }} FCFA</td>
+            <td class="amort-cell">{{ row.amortissement | number:'1.0-0':'fr-FR' }} FCFA</td>
+            <td class="amort-cell">{{ row.interets | number:'1.0-0':'fr-FR' }} FCFA</td>
+            <td class="amort-cell">{{ row.capital_fin | number:'1.0-0':'fr-FR' }} FCFA</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  }
+
+  <ng-template #footer>
+    <div class="dialog-footer-btns">
+      <p-button label="Fermer" [outlined]="true" (onClick)="close()" />
+    </div>
+  </ng-template>
+
+</p-dialog>

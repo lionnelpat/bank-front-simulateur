@@ -1,0 +1,69 @@
+:host {
+  display: block;
+  height: 100vh;
+}
+
+.app-layout {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+
+.logo-img {
+  width: 80px;
+  height: auto;
+}
+
+
+.user-icon {
+  font-size: 1rem;
+  color: #6b7280;
+}
+
+.user-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1a1a2e;
+}
+
+.chevron-icon {
+  font-size: 0.7rem;
+  color: #6b7280;
+}
+
+.header-right {
+  position: absolute;
+  right: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.flag-icon {
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+
+/* ── Main ── */
+.main-content {
+  flex: 1;
+  overflow-y: auto;
+  background: #f3f4f6;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+
+.disclaimer {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: #f9eae7;
+  border-left: 3px solid #c8614a;
+  border-radius: 4px;
+  padding: 0.875rem 1rem;
+}

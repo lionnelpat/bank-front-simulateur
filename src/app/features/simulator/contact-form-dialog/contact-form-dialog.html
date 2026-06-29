@@ -1,0 +1,203 @@
+<p-toast />
+
+<p-dialog
+  header="Demande de crédit"
+  [(visible)]="visible"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '680px', maxWidth: '95vw' }"
+  (onHide)="retour()">
+
+  @if (result && simulation) {
+    <div class="form-body">
+
+      <!-- ── Récapitulatif ── -->
+      <section>
+        <h4 class="section-title">Récapitulatif de votre simulation</h4>
+        <div class="recap-card">
+
+          <div class="recap-row">
+            <span class="recap-label">Type de crédit:</span>
+            <span class="recap-value">{{ creditTypeLabel }}</span>
+          </div>
+          <div class="recap-row">
+            <span class="recap-label">Montant emprunté:</span>
+            <span class="recap-value">{{ simulation.montant | number:'1.0-0':'fr-FR' }} FCFA</span>
+          </div>
+          <div class="recap-row">
+            <span class="recap-label">Durée:</span>
+            <span class="recap-value">{{ simulation.duree_mois }} mois</span>
+          </div>
+          <div class="recap-row">
+            <span class="recap-label">Taux d'intérêt:</span>
+            <span class="recap-value">{{ simulation.taux }}%</span>
+          </div>
+
+          <div class="recap-divider"></div>
+
+<!--          <div class="recap-row">-->
+<!--            <span class="recap-label">Mensualité:</span>-->
+<!--            <span class="recap-value">{{ result.montant_echeance | number:'1.0-0':'fr-FR' }} FCFA</span>-->
+<!--          </div>-->
+<!--          <div class="recap-row">-->
+<!--            <span class="recap-label">Intérêts totaux:</span>-->
+<!--            <span class="recap-value">{{ result.montant_total_interets | number:'1.0-0':'fr-FR' }} FCFA</span>-->
+<!--          </div>-->
+          <div class="recap-row">
+            <span class="recap-label"><strong>Total à rembourser:</strong></span>
+            <span class="recap-value recap-value--total">{{ result.montant_total_credit | number:'1.0-0':'fr-FR' }} FCFA</span>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ── Vos informations ── -->
+      <section>
+        <h4 class="section-title">Vos informations</h4>
+
+        <div class="form-grid mt-10">
+          <p-floatlabel>
+            <input id="cf-nom" type="text" pInputText [(ngModel)]="nom" class="w-full" />
+            <label for="cf-nom">Nom</label>
+          </p-floatlabel>
+
+          <p-floatlabel>
+            <input id="cf-prenom" type="text" pInputText [(ngModel)]="prenom" class="w-full" />
+            <label for="cf-prenom">Prénom</label>
+          </p-floatlabel>
+
+          <p-floatlabel>
+            <input id="cf-telephone" type="tel" pInputText [(ngModel)]="telephone" class="w-full" />
+            <label for="cf-telephone">Téléphone</label>
+          </p-floatlabel>
+
+          <p-floatlabel>
+            <input id="cf-email" type="email" pInputText [(ngModel)]="email" class="w-full" />
+            <label for="cf-email">Email</label>
+          </p-floatlabel>
+
+          <p-floatlabel>
+            <p-select
+              inputId="cf-zone"
+              [(ngModel)]="zoneCode"
+              [options]="zones"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Sélectionnez zone"
+              styleClass="w-full"
+              (onChange)="onZoneChange()" />
+          </p-floatlabel>
+
+          <p-floatlabel>
+            <p-select
+              inputId="cf-agence"
+              [(ngModel)]="agenceCode"
+              [options]="filteredAgences"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Sélectionnez agence"
+              styleClass="w-full"
+              [disabled]="!zoneCode" />
+          </p-floatlabel>
+        </div>
+
+        <div class="cgu-row">
+          <p-checkbox [(ngModel)]="cgu_accepted" [binary]="true" inputId="cf-cgu" />
+          <label for="cf-cgu" class="cgu-text">
+            J'accepte que CBAO stocke mes données personnelles afin de me recontacter concernant ma demande de crédit.
+          </label>
+        </div>
+      </section>
+
+    </div>
+  }
+
+  <ng-template #footer>
+    <div class="dialog-footer-btns">
+      <p-button label="Retour" [outlined]="true" (onClick)="retour()" />
+      <p-button label="Envoyer" (onClick)="envoyer()" [loading]="sending" />
+    </div>
+  </ng-template>
+
+</p-dialog>
+
+<style>
+  .form-body { display: flex; flex-direction: column; gap: 1.5rem; }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin: 0 0 0.875rem 0;
+  }
+
+  /* Recap */
+  .recap-card {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .recap-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .recap-label { font-size: 13px; color: #6b7280; }
+  .recap-value { font-size: 13px; font-weight: 600; color: #1a1a2e; }
+  .recap-value--total { font-size: 14px; font-weight: 700; color: #c8614a; }
+
+  .recap-divider {
+    height: 1px;
+    background: #e5e7eb;
+    margin: 4px 0;
+  }
+
+  /* Form */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .cgu-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .cgu-text {
+    font-size: 13px;
+    color: #6b7280;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+
+  /* Footer */
+  .dialog-footer-btns {
+    display: flex;
+    width: 100%;
+    gap: 5px; /* espace de 2px entre les boutons */
+  }
+
+  .dialog-footer-btns p-button {
+    flex: 1 1 0;
+  }
+
+  :host ::ng-deep .dialog-footer-btns .p-button {
+    width: 100% !important;
+  }
+
+  :host ::ng-deep input, select {
+    padding: 10px !important;
+  }
+
+  :host ::ng-deep .w-full { width: 100% !important; }
+  :host ::ng-deep p-select .p-select { width: 100% !important; }
+</style>

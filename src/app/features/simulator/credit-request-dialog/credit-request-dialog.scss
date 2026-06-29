@@ -1,0 +1,66 @@
+
+.request-body { display: flex; flex-direction: column; gap: 1.5rem; }
+.section-title { font-size: 15px; font-weight: 700; color: #1a1a2e; margin-bottom: 0.875rem; }
+
+.recap-card {
+  background: #f8f9fa;
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recap-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.recap-label { font-size: 13px; color: #6b7280; }
+.recap-value { font-size: 13px; font-weight: 600; color: #1a1a2e; }
+.recap-value--total { color: #c8614a; font-weight: 700; }
+
+.recap-divider {
+  border-top: 1px solid #e5e7eb;
+  margin: 4px 0;
+}
+
+.form-section { display: flex; flex-direction: column; gap: 1rem; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem 1rem;
+}
+
+.cgu-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.cgu-text {
+  font-size: 13px;
+  color: #6b7280;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+:host ::ng-deep .w-full { width: 100% !important; }
+:host ::ng-deep p-select .p-select { width: 100% !important; }
+
+
+.dialog-footer-btns {
+  display: flex;
+  width: 100%;
+  gap: 5px; /* espace de 2px entre les boutons */
+}
+
+.dialog-footer-btns p-button {
+  flex: 1 1 0;
+}
+
+:host ::ng-deep .dialog-footer-btns .p-button {
+  width: 100% !important;
+}

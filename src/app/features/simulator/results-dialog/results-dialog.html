@@ -1,0 +1,79 @@
+<p-dialog
+  header="Résultats de votre simulation"
+  [(visible)]="visible"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '680px', maxWidth: '95vw' }"
+  (onHide)="close()">
+
+  @if (result) {
+    <div class="results-body">
+
+
+
+      <!-- KPI cards 2x2 -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Mensualité</span>
+          <span class="kpi-value">{{ result.montant_echeance | number:'1.0-0':'fr-FR' }}</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Durée</span>
+          <span class="kpi-value">{{ simulation?.duree_mois }} mois</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Intérêts totaux</span>
+          <span class="kpi-value">{{ result.montant_total_interets | number:'1.0-0':'fr-FR' }}</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Montant total</span>
+          <span class="kpi-value">{{ result.montant_total_credit | number:'1.0-0':'fr-FR' }}</span>
+        </div>
+      </div>
+
+      <!-- Amortization table -->
+      <div class="amort-section">
+        <h4 class="amort-title">Tableau d'amortissement</h4>
+        <p-table
+          [value]="result.tableau_amortissement"
+          [scrollable]="true"
+          scrollHeight="320px"
+          styleClass="amort-table">
+          <ng-template #header>
+            <tr>
+              <th>Mois</th>
+              <th>Mensualité</th>
+              <th>Amortissement</th>
+              <th>Intérêts</th>
+              <th>Capital restant</th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-row>
+            <tr>
+              <td>{{ row.ligne }}</td>
+              <td>{{ row.echeance | number:'1.0-0':'fr-FR' }}</td>
+              <td>{{ row.amortissement | number:'1.0-0':'fr-FR' }}</td>
+              <td>{{ row.interets | number:'1.0-0':'fr-FR' }}</td>
+              <td>{{ row.capital_fin | number:'1.0-0':'fr-FR' }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+
+    </div>
+  }
+
+  <ng-template #footer>
+    <div class="dialog-footer-btns">
+      <p-button
+        label="Contactez-moi"
+        [outlined]="true"
+        (onClick)="contacter()" />
+      <p-button
+        label="Demander le crédit"
+        (onClick)="demander()" />
+    </div>
+  </ng-template>
+
+</p-dialog>

@@ -1,0 +1,71 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  color: #1a1a2e;
+  background-color: #f3f4f6;
+}
+
+:root {
+  --cbao-primary: #C8614A;
+  --cbao-primary-hover: #B24D38;
+  --cbao-primary-light: #FDF2EF;
+  --cbao-primary-border: #F9DDD7;
+  --cbao-bg: #f3f4f6;
+  --cbao-surface: #ffffff;
+  --cbao-text: #1a1a2e;
+  --cbao-text-muted: #6b7280;
+  --cbao-border: #e5e7eb;
+  --cbao-sidebar-width: 125px;
+  --cbao-header-height: 60px;
+}
+
+/* PrimeNG global overrides */
+.p-dialog-mask {
+  background-color: rgba(0, 0, 0, 0.4) !important;
+}
+
+.p-dialog {
+  border-radius: 12px !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15) !important;
+  max-height: 92vh;
+}
+
+.p-dialog .p-dialog-header {
+  border-radius: 12px 12px 0 0 !important;
+  padding: 1.5rem 1.5rem 1rem !important;
+  border-bottom: 1px solid var(--cbao-border) !important;
+}
+
+.p-dialog .p-dialog-title {
+  font-size: 1.125rem !important;
+  font-weight: 700 !important;
+  color: var(--cbao-text) !important;
+}
+
+.p-dialog .p-dialog-content {
+  padding: 1.5rem !important;
+  overflow-y: auto;
+}
+
+.p-dialog .p-dialog-footer {
+  padding: 1rem 1.5rem 1.5rem !important;
+  border-top: 1px solid var(--cbao-border) !important;
+  border-radius: 0 0 12px 12px !important;
+}
+
+.p-dialog-close-button:hover {
+  background: transparent !important;
+  color: inherit !important;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 3px; }
